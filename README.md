@@ -311,7 +311,7 @@ Hand-written string literals are easy to get wrong, so both provider inspectors 
 * **SFX Asset Provider** — *Generate single class for all Sfx event data* writes one static class holding every event name across every sfx asset, plus a matching enum.
 * **SFX Asset Provider** — *Generate class per Sfx for its Sfx event data* writes the same thing per asset instead, which keeps event names scoped to the sound they belong to.
 
-Generated files are overwritten on each run and carry a "do not modify" header.
+Generated files carry a "do not modify" header and are written again only when what they hold has changed, so generating them again with nothing changed leaves Unity with nothing to compile.
 
 ### Building bundles
 
