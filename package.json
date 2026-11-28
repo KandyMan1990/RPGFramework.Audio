@@ -1,6 +1,6 @@
 {
   "name": "com.rpgframework.audio",
-  "version": "8.0.0",
+  "version": "8.0.1",
   "displayName": "RPG Framework Audio",
   "description": "Audio functionality for the RPG Framework",
   "dependencies": {
