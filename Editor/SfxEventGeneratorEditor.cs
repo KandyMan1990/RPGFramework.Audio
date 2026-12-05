@@ -129,7 +129,7 @@ namespace RPGFramework.Audio.Editor
 
             for (int i = 0; i < sfxAssets.arraySize; i++)
             {
-                if (sfxAssets.GetArrayElementAtIndex(i).objectReferenceValue is SfxAsset)
+                if ((sfxAssets.GetArrayElementAtIndex(i).objectReferenceValue as SfxAsset) != null)
                 {
                     count++;
                 }
@@ -142,8 +142,9 @@ namespace RPGFramework.Audio.Editor
             for (int i = 0; i < sfxAssets.arraySize; i++)
             {
                 SerializedProperty sfxAssetSerializedProperty = sfxAssets.GetArrayElementAtIndex(i);
+                SfxAsset           sfxAsset                   = sfxAssetSerializedProperty.objectReferenceValue as SfxAsset;
 
-                if (sfxAssetSerializedProperty.objectReferenceValue is SfxAsset sfxAsset)
+                if (sfxAsset != null)
                 {
                     assets[next++] = sfxAsset;
                 }

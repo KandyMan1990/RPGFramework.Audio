@@ -32,10 +32,11 @@ namespace RPGFramework.Audio.Sfx
         {
             get
             {
-                bool   loops = m_SfxAsset.Loop;
-                double rate  = m_SampleRate;
+                UnityEngine.Object asset = m_SfxAsset as UnityEngine.Object;
+                bool               loops = m_SfxAsset.Loop;
+                double             rate  = m_SampleRate;
 
-                return new DebugTrack(m_SfxAsset is UnityEngine.Object asset ? asset.name : string.Empty,
+                return new DebugTrack(asset != null ? asset.name : string.Empty,
                                       m_Stems.Length > 0 ? m_Stems[0].Position : 0.0,
                                       (double)m_FirstClip.samples / m_FirstClip.frequency,
                                       loops,

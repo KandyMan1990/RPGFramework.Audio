@@ -56,9 +56,9 @@ namespace RPGFramework.Audio.Editor
         private static DragAndDropVisualMode OnProjectDrop(EntityId dragEntityId, string dropUponPath, bool perform)
         {
             ScriptableObject asset  = AssetDatabase.LoadAssetAtPath<ScriptableObject>(dropUponPath);
-            bool             isSong = asset is MusicAsset;
+            bool             isSong = (asset as MusicAsset) != null;
 
-            if (!isSong && asset is not SfxAsset)
+            if (!isSong && (asset as SfxAsset) == null)
             {
                 return DragAndDropVisualMode.None;
             }

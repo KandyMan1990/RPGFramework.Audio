@@ -28,14 +28,16 @@ namespace RPGFramework.Audio.Editor
 
             for (int i = 0; i < objects.Count; i++)
             {
-                count += objects[i] is AudioClip ? 1 : 0;
+                count += (objects[i] as AudioClip) != null ? 1 : 0;
             }
 
             AudioClip[] clips = new AudioClip[count];
 
             for (int i = 0, at = 0; i < objects.Count; i++)
             {
-                if (objects[i] is AudioClip clip)
+                AudioClip clip = objects[i] as AudioClip;
+
+                if (clip != null)
                 {
                     clips[at++] = clip;
                 }
@@ -77,7 +79,7 @@ namespace RPGFramework.Audio.Editor
         {
             for (VisualElement element = target as VisualElement; element != null; element = element.parent)
             {
-                if (element is ObjectField)
+                if ((element as ObjectField) != null)
                 {
                     return System.Array.Empty<AudioClip>();
                 }

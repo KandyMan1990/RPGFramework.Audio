@@ -47,14 +47,17 @@ namespace RPGFramework.Audio.Editor
 
             for (int i = 0; i < assets.Count; i++)
             {
-                if (assets[i] is MusicAsset song)
+                MusicAsset  song     = assets[i] as MusicAsset;
+                SfxPlayable playable = assets[i] as SfxPlayable;
+
+                if (song != null)
                 {
                     Add(problems, song, song.FindLoopProblem(forWeb));
 
                     continue;
                 }
 
-                if (assets[i] is not SfxPlayable playable)
+                if (playable == null)
                 {
                     continue;
                 }
@@ -63,7 +66,9 @@ namespace RPGFramework.Audio.Editor
 
                 for (int j = 0; j < recordings.Count; j++)
                 {
-                    if (recordings[j] is SfxAsset sound)
+                    SfxAsset sound = recordings[j] as SfxAsset;
+
+                    if (sound != null)
                     {
                         Add(problems, sound, sound.FindLoopProblem(forWeb));
                     }
