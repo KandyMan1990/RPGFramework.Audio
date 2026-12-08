@@ -18,23 +18,16 @@ namespace RPGFramework.Audio.Editor
         // pack built against one version of the game still loads in a later one whose scripts have changed.
         internal const BuildAssetBundleOptions OPTIONS = BuildAssetBundleOptions.StrictMode | BuildAssetBundleOptions.ChunkBasedCompression;
 
-        internal static void Build(IReadOnlyList<ScriptableObject> assets, string folder, BuildAssetBundleOptions options = OPTIONS)
+        /// <summary>
+        /// What stops the assets' bundles being built: a looping song or sound that cannot loop on the platform, or two
+        /// assets named alike, as a name is how each is asked for. Empty when nothing does.
+        /// </summary>
+        internal static List<string> FindProblems(IReadOnlyList<ScriptableObject> assets)
         {
-            string output = $"{Application.streamingAssetsPath}/{folder}";
-
             // A content pack's bundles never pass the player build, so the check that build makes is made here, for the
             // platform they are built for.
-            List<string> loopProblems = AudioBuildCheck.FindProblems(assets, LoopedStems.TargetsWeb);
-
-            if (loopProblems.Count > 0)
-            {
-                Debug.LogError($"{nameof(AudioBundleBuilder)}::{nameof(Build)} Not building — {loopProblems.Count} looping song(s) or sound(s) cannot loop:\n{string.Join("\n", loopProblems)}");
-
-                return;
-            }
-
-            List<AssetBundleBuild> builds      = new List<AssetBundleBuild>(assets.Count);
-            List<string>           bundleNames = new List<string>(assets.Count);
+            List<string> problems = AudioBuildCheck.FindProblems(assets, LoopedStems.TargetsWeb);
+            List<string> names    = new List<string>(assets.Count);
 
             for (int i = 0; i < assets.Count; i++)
             {
@@ -45,19 +38,89 @@ namespace RPGFramework.Audio.Editor
                     continue;
                 }
 
-                string bundleName = Fnv1a64.Hash(asset.name).ToString();
-
-                if (bundleNames.Contains(bundleName))
+                if (names.Contains(asset.name))
                 {
-                    Debug.LogError($"{nameof(AudioBundleBuilder)}::{nameof(Build)} Not building — two assets are named [{asset.name}], and a name is how each is asked for");
+                    problems.Add($"Two assets are named [{asset.name}], and a name is how each is asked for");
 
-                    return;
+                    continue;
                 }
 
-                bundleNames.Add(bundleName);
+                names.Add(asset.name);
+            }
+
+            return problems;
+        }
+
+        /// <summary>Whether the folder holds a bundle for every asset and for nothing else.</summary>
+        internal static bool HoldsExactly(IReadOnlyList<ScriptableObject> assets, string folder)
+        {
+            string output = Output(folder);
+
+            if (!Directory.Exists(output))
+            {
+                return false;
+            }
+
+            List<string> bundleNames = BundleNames(assets);
+            string[]     files       = Directory.GetFiles(output);
+            int          held        = 0;
+
+            for (int i = 0; i < files.Length; i++)
+            {
+                string bundle = BundleOf(output, files[i]);
+
+                if (bundle == null)
+                {
+                    continue;
+                }
+
+                if (!bundleNames.Contains(bundle))
+                {
+                    return false;
+                }
+
+                if (!files[i].EndsWith(".manifest"))
+                {
+                    held++;
+                }
+            }
+
+            return held == bundleNames.Count;
+        }
+
+        /// <summary>The folder's path, under StreamingAssets.</summary>
+        internal static string Output(string folder)
+        {
+            return $"{Application.streamingAssetsPath}/{folder}";
+        }
+
+        internal static void Build(IReadOnlyList<ScriptableObject> assets, string folder, BuildAssetBundleOptions options = OPTIONS)
+        {
+            string       output   = Output(folder);
+            List<string> problems = FindProblems(assets);
+
+            if (problems.Count > 0)
+            {
+                Debug.LogError($"{nameof(AudioBundleBuilder)}::{nameof(Build)} Not building — {problems.Count} problem(s):\n{string.Join("\n", problems)}");
+
+                return;
+            }
+
+            List<AssetBundleBuild> builds      = new List<AssetBundleBuild>(assets.Count);
+            List<string>           bundleNames = BundleNames(assets);
+
+            for (int i = 0; i < assets.Count; i++)
+            {
+                ScriptableObject asset = assets[i];
+
+                if (asset == null)
+                {
+                    continue;
+                }
+
                 builds.Add(new AssetBundleBuild
                            {
-                               assetBundleName = bundleName,
+                               assetBundleName = BundleName(asset),
                                assetNames      = new[] { AssetDatabase.GetAssetPath(asset) }
                            });
             }
@@ -133,26 +196,53 @@ namespace RPGFramework.Audio.Editor
             }
         }
 
-        // Every bundle file this build did not write, with Unity's .manifest beside it, but for the folder's own manifest
-        // bundle, which Unity names after the folder.
+        private static string BundleName(ScriptableObject asset)
+        {
+            return Fnv1a64.Hash(asset.name).ToString();
+        }
+
+        private static List<string> BundleNames(IReadOnlyList<ScriptableObject> assets)
+        {
+            List<string> names = new List<string>(assets.Count);
+
+            for (int i = 0; i < assets.Count; i++)
+            {
+                if (assets[i] != null)
+                {
+                    names.Add(BundleName(assets[i]));
+                }
+            }
+
+            return names;
+        }
+
+        // The bundle a file in the folder is, or with Unity's .manifest belongs to; null for a .meta and for the folder's
+        // own manifest bundle, which Unity names after the folder.
+        private static string BundleOf(string output, string file)
+        {
+            string name = Path.GetFileName(file);
+
+            if (name.EndsWith(".meta"))
+            {
+                return null;
+            }
+
+            string bundle = name.EndsWith(".manifest") ? name.Substring(0, name.Length - ".manifest".Length) : name;
+
+            return bundle == Path.GetFileName(output) ? null : bundle;
+        }
+
+        // Every bundle file this build did not write.
         private static void RemoveUnlisted(string output, List<string> bundleNames)
         {
-            string   folderBundle = Path.GetFileName(output);
-            string[] files        = Directory.GetFiles(output);
+            string[] files = Directory.GetFiles(output);
 
             for (int i = 0; i < files.Length; i++)
             {
-                string file = files[i];
-                string name = Path.GetFileName(file);
+                string file   = files[i];
+                string bundle = BundleOf(output, file);
 
-                if (name.EndsWith(".meta"))
-                {
-                    continue;
-                }
-
-                string bundle = name.EndsWith(".manifest") ? name.Substring(0, name.Length - ".manifest".Length) : name;
-
-                if (bundle == folderBundle || bundleNames.Contains(bundle))
+                if (bundle == null || bundleNames.Contains(bundle))
                 {
                     continue;
                 }
