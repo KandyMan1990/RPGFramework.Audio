@@ -1,11 +1,13 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace RPGFramework.Audio.Editor
 {
     /// <summary>
     /// The songs and sounds a music or SFX asset provider lists, for another package's tooling that shows them beside the
-    /// rest of a game's data: the bundles a bundled provider reads them from. Each member takes a
-    /// <see cref="Music.MusicAssetProvider" /> or a <see cref="Sfx.SfxAssetProvider" />.
+    /// rest of a game's data: the list itself, a new asset for it, a preview of one, the provider's tools, and the bundles
+    /// a bundled provider reads them from. Each member taking a provider takes a <see cref="Music.MusicAssetProvider" />
+    /// or a <see cref="Sfx.SfxAssetProvider" />.
     /// </summary>
     public interface IAudioAssetLists
     {
@@ -32,5 +34,29 @@ namespace RPGFramework.Audio.Editor
         /// assets it no longer lists.
         /// </summary>
         void BuildBundles(ScriptableObject provider);
+
+        /// <summary>The provider's array of songs or sounds, a field of its serialized object.</summary>
+        string ListPath(ScriptableObject provider);
+
+        /// <summary>What a new asset in the provider's list can be, by name: a Music Asset; an SFX Asset or an SFX Collection.</summary>
+        string[] AssetKinds(ScriptableObject provider);
+
+        /// <summary>Makes an empty song or sound of a kind, not yet listed.</summary>
+        /// <param name="provider">The provider it is for.</param>
+        /// <param name="kind">Its place in <see cref="AssetKinds" />.</param>
+        /// <param name="path">Where, from <c>Assets</c>, with <c>.asset</c>; no asset has it.</param>
+        ScriptableObject CreateAsset(ScriptableObject provider, int kind, string path);
+
+        /// <summary>
+        /// Plays a song, or a sound or a collection's first, every stem heard, in the editor, stopping what this preview
+        /// played before. A song plays round its loop until <see cref="Stop" />.
+        /// </summary>
+        void Play(ScriptableObject asset);
+
+        /// <summary>Stops what <see cref="Play" /> started.</summary>
+        void Stop();
+
+        /// <summary>The provider's own tools, as its inspector shows them: its generators and Build bundles.</summary>
+        VisualElement CreateTools(ScriptableObject provider);
     }
 }
