@@ -24,7 +24,7 @@ namespace RPGFramework.Audio.Editor
             {
                 text = "Generate enum for Music Asset Provider"
             });
-            tools.Add(new Button(() => AudioBundleBuilder.Build(AudioBundleBuilder.ListedAssets(provider, MUSIC_ASSETS), BundledMusicAssetProvider.FOLDER))
+            tools.Add(new Button(() => AudioBundleBuilder.Build(AudioBundleBuilder.ListedAssets(provider, MUSIC_ASSETS), BundledMusicAssetProvider.FOLDER, EditorUserBuildSettings.activeBuildTarget))
             {
                 text    = "Build bundles",
                 tooltip = $"Builds a bundle per song in StreamingAssets/{BundledMusicAssetProvider.FOLDER}, which {nameof(BundledMusicAssetProvider)} reads, for the editor's active platform"
@@ -49,7 +49,7 @@ namespace RPGFramework.Audio.Editor
             {
                 text = "Generate class per Sfx for its Sfx event data"
             });
-            tools.Add(new Button(() => AudioBundleBuilder.Build(AudioBundleBuilder.ListedAssets(provider, SFX_ASSETS), BundledSfxAssetProvider.FOLDER))
+            tools.Add(new Button(() => AudioBundleBuilder.Build(AudioBundleBuilder.ListedAssets(provider, SFX_ASSETS), BundledSfxAssetProvider.FOLDER, EditorUserBuildSettings.activeBuildTarget))
             {
                 text    = "Build bundles",
                 tooltip = $"Builds a bundle per sound in StreamingAssets/{BundledSfxAssetProvider.FOLDER}, which {nameof(BundledSfxAssetProvider)} reads, for the editor's active platform"

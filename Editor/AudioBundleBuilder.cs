@@ -93,7 +93,7 @@ namespace RPGFramework.Audio.Editor
             return $"{Application.streamingAssetsPath}/{folder}";
         }
 
-        internal static void Build(IReadOnlyList<ScriptableObject> assets, string folder, BuildAssetBundleOptions options = OPTIONS)
+        internal static void Build(IReadOnlyList<ScriptableObject> assets, string folder, BuildTarget platform, BuildAssetBundleOptions options = OPTIONS)
         {
             string       output   = Output(folder);
             List<string> problems = FindProblems(assets);
@@ -128,7 +128,7 @@ namespace RPGFramework.Audio.Editor
 
             Directory.CreateDirectory(output);
 
-            AssetBundleManifest built = BuildPipeline.BuildAssetBundles(output, builds.ToArray(), options, EditorUserBuildSettings.activeBuildTarget);
+            AssetBundleManifest built = BuildPipeline.BuildAssetBundles(output, builds.ToArray(), options, platform);
 
             if (built == null)
             {
@@ -141,7 +141,7 @@ namespace RPGFramework.Audio.Editor
 
             AssetDatabase.Refresh();
 
-            Debug.Log($"{nameof(AudioBundleBuilder)}::{nameof(Build)} Built [{bundleNames.Count}] bundle(s) in [{output}] for [{EditorUserBuildSettings.activeBuildTarget}]");
+            Debug.Log($"{nameof(AudioBundleBuilder)}::{nameof(Build)} Built [{bundleNames.Count}] bundle(s) in [{output}] for [{platform}]");
         }
 
         /// <summary>The assets a provider's inspector lists, in its serialized array.</summary>

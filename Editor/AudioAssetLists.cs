@@ -42,9 +42,11 @@ namespace RPGFramework.Audio.Editor
             return AudioBundleBuilder.HoldsExactly(Listed(provider), FolderOf(provider));
         }
 
-        void IAudioAssetLists.BuildBundles(ScriptableObject provider)
+        void IAudioAssetLists.BuildBundles(ScriptableObject provider, BuildTarget platform, bool rebuild)
         {
-            AudioBundleBuilder.Build(Listed(provider), FolderOf(provider));
+            BuildAssetBundleOptions options = rebuild ? AudioBundleBuilder.OPTIONS | BuildAssetBundleOptions.ForceRebuildAssetBundle : AudioBundleBuilder.OPTIONS;
+
+            AudioBundleBuilder.Build(Listed(provider), FolderOf(provider), platform, options);
         }
 
         string IAudioAssetLists.ListPath(ScriptableObject provider) => IsMusic(provider) ? AudioProviderTools.MUSIC_ASSETS : AudioProviderTools.SFX_ASSETS;

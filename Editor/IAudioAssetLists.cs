@@ -1,3 +1,4 @@
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -30,10 +31,11 @@ namespace RPGFramework.Audio.Editor
         bool AreBundlesCurrent(ScriptableObject provider);
 
         /// <summary>
-        /// Builds a bundle for each asset the provider lists, for the editor's active platform, and removes those of
-        /// assets it no longer lists.
+        /// Builds a bundle for each asset the provider lists, for a platform — the editor's active one, or a player
+        /// build's — and removes those of assets it no longer lists. Unity builds again only the bundles whose assets
+        /// changed, unless asked to rebuild them all.
         /// </summary>
-        void BuildBundles(ScriptableObject provider);
+        void BuildBundles(ScriptableObject provider, BuildTarget platform, bool rebuild);
 
         /// <summary>The provider's array of songs or sounds, a field of its serialized object.</summary>
         string ListPath(ScriptableObject provider);
