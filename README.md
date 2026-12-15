@@ -315,7 +315,7 @@ Generated files carry a "do not modify" header and are written again only when w
 
 ### Building bundles
 
-Both provider inspectors have **Build bundles**, which builds a bundle per song or sound the provider lists into `StreamingAssets/Audio/Music` or `StreamingAssets/Audio/Sfx`, for the bundled providers to read — see [Where the audio comes from](#where-the-audio-comes-from).  A game playing from the build never needs it.
+Both provider inspectors have **Build bundles**, which builds a bundle per song or sound the provider lists into `StreamingAssets/Audio/Music` or `StreamingAssets/Audio/Sfx`, for the bundled providers to read — see [Where the audio comes from](#where-the-audio-comes-from).  A game playing from the build never needs it.  In the RPG Framework, a player build builds them again for its own platform first, once they have been built (see [In the RPG Framework](#in-the-rpg-framework)).
 
 ### Previewing in the inspector
 
@@ -394,6 +394,7 @@ Some suggestions for fitting it in:
   ```
 
 - **The game's installer chooses the provider**, in the build or from bundles; the test project's has an **Audio From Bundles** tick.  The modules don't preload anything yet, so with bundles a song or sound opens when it's first played.
+- **Core's Game Data window** (RPG Framework › Game Data) lists the providers' songs and sounds in its **Music** and **Sound Effects** tabs, each with Play and Stop, the provider's own tools above them; its Export builds the bundles of a project that has built them before, and every player build builds them first for the build's platform, refused by a song or sound that cannot loop as the bundle builder is.  The pickers naming a song or a sound elsewhere in the framework have Play and Stop beside them.
 - **Field scripts play the music and sounds**: `PLAY_MUSIC`, `CROSSFADE_MUSIC`, `STOP_MUSIC`, `MUSIC_STEM_STATE`, `IS_MUSIC_PLAYING`, `PLAY_SOUND`, `STOP_SOUND`, `FADE_SOUND_VOLUME`, `FADE_SOUND_PAN`, `SET_ALL_SOUND_VOLUME` and `FADE_ALL_SOUND_VOLUME`; the song's volume with `SET_MUSIC_VOLUME`, `FADE_MUSIC_VOLUME`, `FADE_MUSIC_VOLUME_FROM` and `WAIT_FOR_MUSIC_VOLUME`, kept in Core's `SongVolume` variable so it carries across fields and saves; the battle music with `SET_BATTLE_MUSIC`; and with PSX Reverb, `SET_REVERB_PRESET` and `SET_REVERB_VOLUME`.  The block editor offers each provider's songs, sounds and stem states by name.
 - **The menus set the player's volume**: the Config menu as the player changes it, and the title screen from the saved settings at start-up.
 - **A battle pauses the field's music**: the module router pauses it and starts the battle music as the battle begins, and the field resumes it as it returns, over a second at its music volume.  Battle plays its victory music.
