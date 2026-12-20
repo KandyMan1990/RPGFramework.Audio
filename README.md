@@ -99,7 +99,16 @@ A game can write a provider of its own — Addressables, a server, an archive �
 
 The 16 channels give the option of playing music via stems instead of a bounced track, where each stem can send to a realtime reverb bus for live processing of reverb with varying send amounts per stem.
 
-Every song sounding at once shares those channels, one per stem, so a song can play on any of them — set every music group up the same way.  A track with more stems than there are free channels throws: one wider than the mixer, or a crossfade whose two tracks together are (see [Crossfades](#crossfades)).  That is deliberate: music channels are a fixed part of setting the player up, so too few of them is a setup mistake that should fail immediately rather than quietly play the track with its top layers missing.  Sfx behaves differently — see below.
+Every song sounding at once shares those channels, one per stem, so a song can play on any of them — set every music group up the same way.  A track with more stems than there are free channels throws in the editor: one wider than the mixer, or a crossfade whose two tracks together are (see [Crossfades](#crossfades)).  That is deliberate: music channels are a fixed part of setting the player up, so too few of them is a setup mistake that should fail immediately rather than quietly play the track with its top layers missing.  Sfx behaves differently — see below.
+
+**Mark the field holding your music groups `[MusicChannels]`** (`RPGFramework.Audio.Music`), on an asset such as your global installer, and a player build is refused where the two widest songs your music asset providers list do not fit those groups together; a player has no check of its own.  A project with songs and no marked field builds with a warning that its channels go unchecked:
+
+```csharp
+[SerializeField, MusicChannels]
+private AudioMixerGroup[] m_MusicMixerGroups;
+```
+
+A song or sound an in-build provider does not hold, or a bundle that is not there, also throws in the editor only: a field's names are checked as it is exported, and a player build builds the bundles first in a project with RPGFramework.Core.
 
 ### Stem states
 
@@ -129,7 +138,7 @@ Two states sharing a name makes one of them unreachable, so the asset warns abou
 await musicPlayer.CrossfadeAsync(Fnv1a64.Hash("World Map"), Fnv1a64.Hash("Exploration"), 2f);
 ```
 
-* **The two tracks share the music channels while both sound**, each stem on a free one, so nothing extra is needed in the mixer.  If the two together have more stems than there are channels, it throws, naming both tracks, the channels they need and the channels there are — sixteen channels cannot crossfade a ten-stem track into an eight-stem one.  Add music groups to the mixer and to `SetStemMixerGroups`.
+* **The two tracks share the music channels while both sound**, each stem on a free one, so nothing extra is needed in the mixer.  If the two together have more stems than there are channels, it throws in the editor, naming both tracks, the channels they need and the channels there are — sixteen channels cannot crossfade a ten-stem track into an eight-stem one.  Add music groups to the mixer and to `SetStemMixerGroups`.
 * **At most two tracks sound.**  A crossfade asked for while another is still fading a track out cuts that track.
 * The track fading out plays on at full volume until the new one's clips have loaded, so nothing dips while they load.
 * Crossfading to the track already playing does nothing, as `PlayAsync` does, and a track still loading for either is let go, so the one playing plays on.  With nothing playing, it is a fade in.

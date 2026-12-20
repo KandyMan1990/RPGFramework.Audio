@@ -1,6 +1,8 @@
-﻿using System;
+﻿#if UNITY_EDITOR
+using System;
 using System.Collections.Generic;
 using System.Text;
+#endif
 
 namespace RPGFramework.Audio.Music
 {
@@ -17,11 +19,13 @@ namespace RPGFramework.Audio.Music
         }
 
         /// <summary>
-        /// Takes one channel per stem for a song. Music must play in full, so too few free channels throws, naming every
-        /// song that holds one, and takes nothing.
+        /// Takes one channel per stem for a song. Music must play in full, so too few free channels throws in the editor,
+        /// naming every song that holds one, and takes nothing; a player build is refused where the two widest songs do
+        /// not fit the channels a game marks <see cref="MusicChannelsAttribute" />.
         /// </summary>
         internal int[] Take(string songName, int stemCount)
         {
+#if UNITY_EDITOR
             int free = 0;
 
             for (int i = 0; i < m_Holders.Length; i++)
@@ -38,6 +42,7 @@ namespace RPGFramework.Audio.Music
             {
                 throw new InvalidOperationException(DescribeShortage(songName, stemCount));
             }
+#endif
 
             int[] channels = new int[stemCount];
             int   taken    = 0;
@@ -66,6 +71,7 @@ namespace RPGFramework.Audio.Music
             }
         }
 
+#if UNITY_EDITOR
         private string DescribeShortage(string songName, int stemCount)
         {
             const string ADVICE = "Add music channels to the mixer and to the groups passed to SetStemMixerGroups";
@@ -118,5 +124,6 @@ namespace RPGFramework.Audio.Music
 
             return crossfade;
         }
+#endif
     }
 }

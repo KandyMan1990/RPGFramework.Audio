@@ -8,10 +8,12 @@ namespace RPGFramework.Audio.Bundles
     {
         async Task<AssetBundle> IStreamingBundleLoader.LoadAsync(string path)
         {
+#if UNITY_EDITOR
             if (!File.Exists(path))
             {
                 throw new FileNotFoundException($"{nameof(FileStreamingBundleLoader)}::{nameof(IStreamingBundleLoader.LoadAsync)} [{path}] does not exist. Is its song or sound in the provider's list, and were the bundles built since it was added?");
             }
+#endif
 
             AssetBundleCreateRequest request = AssetBundle.LoadFromFileAsync(path);
 
