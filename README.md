@@ -9,6 +9,15 @@ Audio is played using Unity's built in audio systems.  The samples contain a mix
 
 **On the web**, which has no scriptable audio, songs and sounds loop by watching the playhead and seeking it back, which happens once per mixer buffer, so they need audio after the loop's end to cover the overshoot.  In a build for the web, a looping song or sound with less than a tenth of a second of audio after its loop's end is warned of in the editor, and refuses a player build and the bundle builder.  An extra bar of music, or a second of sound, covers it comfortably.
 
+## Installation
+
+Add these lines to the `dependencies` in your project's `Packages/manifest.json`: Audio's own line, and one for every framework package it uses, each at its release.  Unity's Package Manager fetches a git package's dependencies only from a registry, never from their repositories, so they must be listed too.  If another package's list has already added a line, it is the same line.  Unity.Mathematics and Burst come with Unity and need no line.
+
+```json
+"com.rpgframework.audio": "https://github.com/KandyMan1990/RPGFramework.Audio.git#v8.1.0",
+"com.rpgframework.hashing": "https://github.com/KandyMan1990/RPGFramework.Hashing.git#v3.0.0"
+```
+
 ## Assets are addressed by name, not by list position
 
 Every call that asks for a track or a sound takes a `ulong` — the FNV-1a 64 hash of the asset's own name:
