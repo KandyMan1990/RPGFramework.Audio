@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using RPGFramework.Audio.Music;
 using RPGFramework.Hashing;
 using UnityEngine;
@@ -25,13 +25,15 @@ namespace RPGFramework.Audio.Music_Sample
         [SerializeField]
         private AudioMixerGroup[] m_MusicMixerGroups;
         [SerializeField]
-        private UIDocument m_UIDocument;
+        private PanelRenderer m_PanelRenderer;
 
         private IMusicPlayer m_MusicPlayer;
 
         // what the pause button stopped, so the play button can carry on from there
         private MusicSnapshot m_PausedMusic;
         private bool          m_HasPausedMusic;
+
+        private int m_UIVersion;
 
         private Button m_PlayMusicButton;
         private Button m_PlayMusicMutedButton;
@@ -42,32 +44,47 @@ namespace RPGFramework.Audio.Music_Sample
         private Button m_StopMusicWithFadeButton;
         private Slider m_MusicVolumeSlider;
 
-        private void Awake()
-        {
-            m_PlayMusicButton          = m_UIDocument.rootVisualElement.Q<Button>("PlayMusicButton");
-            m_PlayMusicMutedButton     = m_UIDocument.rootVisualElement.Q<Button>("PlayMusicMutedButton");
-            m_TransitionButton         = m_UIDocument.rootVisualElement.Q<Button>("TransitionButton");
-            m_TransitionAllStemsButton = m_UIDocument.rootVisualElement.Q<Button>("TransitionAllStemsButton");
-            m_PauseMusicButton         = m_UIDocument.rootVisualElement.Q<Button>("PauseMusicButton");
-            m_StopMusicButton          = m_UIDocument.rootVisualElement.Q<Button>("StopMusicButton");
-            m_StopMusicWithFadeButton  = m_UIDocument.rootVisualElement.Q<Button>("StopMusicWithFadeButton");
-            m_MusicVolumeSlider        = m_UIDocument.rootVisualElement.Q<Slider>("MusicVolumeSlider");
-
-            m_TransitionButton.SetEnabled(false);
-            m_TransitionAllStemsButton.SetEnabled(false);
-            m_PauseMusicButton.SetEnabled(false);
-            m_StopMusicButton.SetEnabled(false);
-            m_StopMusicWithFadeButton.SetEnabled(false);
-        }
-
         private void Start()
         {
             m_MusicPlayer = new UnityMusicPlayer();
             m_MusicPlayer.SetMusicAssetProvider(m_MusicAssetProvider);
             m_MusicPlayer.SetStemMixerGroups(m_MusicMixerGroups);
 
-            float volume = m_MusicPlayer.GetVolume();
-            m_MusicVolumeSlider.SetValueWithoutNotify(volume);
+            m_PanelRenderer.RegisterUIReloadCallback(OnUIReload);
+        }
+
+        private void OnDestroy()
+        {
+            m_PanelRenderer.UnregisterUIReloadCallback(OnUIReload);
+        }
+
+        // Unity has built the UI, which it may not have by Start. It calls again with the same version when the UI is
+        // switched back on, its buttons already hooked up.
+        private void OnUIReload(PanelRenderer panelRenderer, VisualElement root, int version)
+        {
+            if (version == m_UIVersion)
+            {
+                return;
+            }
+
+            m_UIVersion = version;
+
+            m_PlayMusicButton          = root.Q<Button>("PlayMusicButton");
+            m_PlayMusicMutedButton     = root.Q<Button>("PlayMusicMutedButton");
+            m_TransitionButton         = root.Q<Button>("TransitionButton");
+            m_TransitionAllStemsButton = root.Q<Button>("TransitionAllStemsButton");
+            m_PauseMusicButton         = root.Q<Button>("PauseMusicButton");
+            m_StopMusicButton          = root.Q<Button>("StopMusicButton");
+            m_StopMusicWithFadeButton  = root.Q<Button>("StopMusicWithFadeButton");
+            m_MusicVolumeSlider        = root.Q<Slider>("MusicVolumeSlider");
+
+            m_TransitionButton.SetEnabled(false);
+            m_TransitionAllStemsButton.SetEnabled(false);
+            m_PauseMusicButton.SetEnabled(false);
+            m_StopMusicButton.SetEnabled(false);
+            m_StopMusicWithFadeButton.SetEnabled(false);
+
+            m_MusicVolumeSlider.SetValueWithoutNotify(m_MusicPlayer.GetVolume());
 
             m_PlayMusicButton.clicked          += OnPlayMusicButton;
             m_PlayMusicMutedButton.clicked     += OnPlayMusicMutedButton;
@@ -78,19 +95,6 @@ namespace RPGFramework.Audio.Music_Sample
             m_StopMusicWithFadeButton.clicked  += OnStopMusicWithFadeButton;
 
             m_MusicVolumeSlider.RegisterValueChangedCallback(OnVolumeSliderValueChanged);
-        }
-
-        private void OnDestroy()
-        {
-            m_MusicVolumeSlider.UnregisterValueChangedCallback(OnVolumeSliderValueChanged);
-
-            m_StopMusicWithFadeButton.clicked  -= OnStopMusicWithFadeButton;
-            m_StopMusicButton.clicked          -= OnStopMusicButton;
-            m_PauseMusicButton.clicked         -= OnPauseMusicButton;
-            m_TransitionAllStemsButton.clicked -= OnTransitionAllStemsButton;
-            m_TransitionButton.clicked         -= OnTransitionButton;
-            m_PlayMusicMutedButton.clicked     -= OnPlayMusicMutedButton;
-            m_PlayMusicButton.clicked          -= OnPlayMusicButton;
         }
 
         private void OnPlayMusicButton()

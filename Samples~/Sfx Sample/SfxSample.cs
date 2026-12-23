@@ -21,7 +21,7 @@ namespace RPGFramework.Audio.Sfx_Sample
         [SerializeField]
         private AudioMixerGroup[] m_SfxMixerGroups;
         [SerializeField]
-        private UIDocument m_UIDocument;
+        private PanelRenderer m_PanelRenderer;
 
         private ISfxPlayer m_SfxPlayer;
 
@@ -34,15 +34,7 @@ namespace RPGFramework.Audio.Sfx_Sample
 
         private ISfxReference m_SfxReference0;
 
-        private void Awake()
-        {
-            m_PlaySfx1Button                 = m_UIDocument.rootVisualElement.Q<Button>("PlaySfx1Button");
-            m_StopSfx1Button                 = m_UIDocument.rootVisualElement.Q<Button>("StopSfx1Button");
-            m_PlaySfx0ButtonWithLoopAndEvent = m_UIDocument.rootVisualElement.Q<Button>("PlaySfx0ButtonWithLoopAndEvent");
-            m_PlayAmbienceButton             = m_UIDocument.rootVisualElement.Q<Button>("PlayAmbienceButton");
-            m_StopAllSfxButton               = m_UIDocument.rootVisualElement.Q<Button>("StopAllSfxButton");
-            m_SfxVolumeSlider                = m_UIDocument.rootVisualElement.Q<Slider>("SfxVolumeSlider");
-        }
+        private int m_UIVersion;
 
         private void Start()
         {
@@ -50,8 +42,33 @@ namespace RPGFramework.Audio.Sfx_Sample
             m_SfxPlayer.SetSfxAssetProvider(m_SfxAssetProvider);
             m_SfxPlayer.SetStemMixerGroups(m_SfxMixerGroups);
 
-            float volume = m_SfxPlayer.GetVolume();
-            m_SfxVolumeSlider.SetValueWithoutNotify(volume);
+            m_PanelRenderer.RegisterUIReloadCallback(OnUIReload);
+        }
+
+        private void OnDestroy()
+        {
+            m_PanelRenderer.UnregisterUIReloadCallback(OnUIReload);
+        }
+
+        // Unity has built the UI, which it may not have by Start. It calls again with the same version when the UI is
+        // switched back on, its buttons already hooked up.
+        private void OnUIReload(PanelRenderer panelRenderer, VisualElement root, int version)
+        {
+            if (version == m_UIVersion)
+            {
+                return;
+            }
+
+            m_UIVersion = version;
+
+            m_PlaySfx1Button                 = root.Q<Button>("PlaySfx1Button");
+            m_StopSfx1Button                 = root.Q<Button>("StopSfx1Button");
+            m_PlaySfx0ButtonWithLoopAndEvent = root.Q<Button>("PlaySfx0ButtonWithLoopAndEvent");
+            m_PlayAmbienceButton             = root.Q<Button>("PlayAmbienceButton");
+            m_StopAllSfxButton               = root.Q<Button>("StopAllSfxButton");
+            m_SfxVolumeSlider                = root.Q<Slider>("SfxVolumeSlider");
+
+            m_SfxVolumeSlider.SetValueWithoutNotify(m_SfxPlayer.GetVolume());
 
             m_PlaySfx1Button.clicked                 += OnPlaySfx1Button;
             m_StopSfx1Button.clicked                 += OnStopSfx1Button;
@@ -60,17 +77,6 @@ namespace RPGFramework.Audio.Sfx_Sample
             m_StopAllSfxButton.clicked               += OnStopAllSfxButton;
 
             m_SfxVolumeSlider.RegisterValueChangedCallback(OnVolumeSliderValueChanged);
-        }
-
-        private void OnDestroy()
-        {
-            m_SfxVolumeSlider.UnregisterValueChangedCallback(OnVolumeSliderValueChanged);
-
-            m_StopAllSfxButton.clicked               -= OnStopAllSfxButton;
-            m_PlayAmbienceButton.clicked             -= OnPlayAmbienceButton;
-            m_PlaySfx0ButtonWithLoopAndEvent.clicked -= OnPlaySfx0ButtonWithLoopAndEvent;
-            m_StopSfx1Button.clicked                 -= OnStopSfx1Button;
-            m_PlaySfx1Button.clicked                 -= OnPlaySfx1Button;
         }
 
         private static void SfxReferenceOnEvent(string eventName, ISfxReference sfxRef)
